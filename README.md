@@ -90,9 +90,10 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now orbiboard-display
 sudo systemctl enable --now orbiboard-module@weather
 sudo systemctl enable --now orbiboard-module@claude_usage
+sudo systemctl enable --now orbiboard-module@bambu_printer
+sudo systemctl enable --now orbiboard-module@clock
 # for any other module you've enabled in config/modules.yaml (bambu_printer,
 # stocks, clock, ...), also enable its own worker unit the same way:
-sudo systemctl enable --now orbiboard-module@bambu_printer
 ```
 
 Every module needs its own `orbiboard-module@<id>` unit enabled — flipping
