@@ -16,7 +16,7 @@ from abc import ABC, abstractmethod
 from PIL import Image
 
 from orbiboard.paths import FRAME_DIR, STATE_DIR, ensure_state_dirs
-from orbiboard.render_utils import pack_rgb565
+from orbiboard.render_utils import BG, pack_rgb565
 
 log = logging.getLogger(__name__)
 
@@ -57,7 +57,9 @@ def _save_last_good(module_id, data):
     os.replace(tmp, path)
 
 
-def _write_frame(module_id, image: Image.Image):
+def _write_frame(module_id, image: Image.Image, rotate_degrees: float = 0):
+    if rotate_degrees % 360 != 0:
+        image = image.rotate(-rotate_degrees, resample=Image.BICUBIC, fillcolor=BG)
     path = os.path.join(FRAME_DIR, f"{module_id}.bin")
     tmp = path + ".tmp"
     with open(tmp, "wb") as f:
@@ -65,7 +67,8 @@ def _write_frame(module_id, image: Image.Image):
     os.replace(tmp, path)
 
 
-def run_module_forever(module: Module, params: dict, interval_sec: int = None):
+def run_module_forever(module: Module, params: dict, interval_sec: int = None,
+                        rotate_degrees: float = 0):
     ensure_state_dirs()
     interval = interval_sec or module.DEFAULT_INTERVAL_SEC
     module_id = module.MODULE_ID
@@ -84,7 +87,7 @@ def run_module_forever(module: Module, params: dict, interval_sec: int = None):
 
         try:
             frame = module.render(data, stale)
-            _write_frame(module_id, frame)
+            _write_frame(module_id, frame, rotate_degrees)
         except Exception:
             log.exception("%s: render failed, skipping this cycle", module_id)
 

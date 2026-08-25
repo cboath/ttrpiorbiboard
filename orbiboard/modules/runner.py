@@ -35,7 +35,8 @@ def main():
         raise SystemExit(f"orbiboard.modules.{args.module} has no MODULE instance")
 
     interval = mod_cfg.get("refresh_interval_sec")
-    run_module_forever(instance, mod_cfg.get("params", {}), interval)
+    rotate_degrees = mod_cfg.get("rotate_degrees", 0)
+    run_module_forever(instance, mod_cfg.get("params", {}), interval, rotate_degrees)
 
 
 if __name__ == "__main__":
