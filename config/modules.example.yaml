@@ -58,7 +58,8 @@ modules:
 
   stocks:
     enabled: false        # flip on once wired + config/stocks.yaml is filled in
-    cs_pin: 16             # was reserved_2 — see docs/WIRING.md
+    cs_pin: 23             # moved off GPIO16 — that's SPI1 CE2 and was getting
+                            # pinmuxed away from plain GPIO; see docs/WIRING.md
     rotate_degrees: 180     # panel is mounted opposite claude_usage's orientation; any angle works
     refresh_interval_sec: 3        # drives on-screen cycling, not network calls
     # params: {} — holdings live in config/stocks.yaml, not here (see
@@ -66,7 +67,8 @@ modules:
 
   clock:
     enabled: false        # flip on once wired
-    cs_pin: 19             # was reserved_3 — see docs/WIRING.md
+    cs_pin: 27             # moved off GPIO19 — that's SPI1 MISO and was getting
+                            # pinmuxed away from plain GPIO; see docs/WIRING.md
     rotate_degrees: 180     # panel is mounted opposite claude_usage's orientation; any angle works
     refresh_interval_sec: 20
     params:

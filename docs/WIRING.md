@@ -22,22 +22,34 @@ Pi 4 only exposes 2 hardware chip-selects on SPI0.
 ## Per-display CS pin (unique per panel)
 
 6 slots provisioned now per your call (4 spare beyond the launch pair).
-Chosen to avoid SPI0's own pins (GPIO7-11), I2C (GPIO2/3), and UART
-(GPIO14/15):
+Chosen to avoid SPI0's own pins (GPIO7-11), I2C (GPIO2/3), UART (GPIO14/15),
+and SPI1 (GPIO16-21 — see the stocks/clock note below):
 
 | Module (config/modules.yaml key) | CS pin (BCM) | Physical pin | Status |
 |---|---|---|---|
 | `weather` | GPIO5 | 29 | wired at launch |
 | `claude_usage` | GPIO13 | 33 | wired (swapped from GPIO6 during bring-up) |
 | `bambu_printer` | GPIO6 | 31 | wired (swapped from GPIO13 during bring-up) |
-| `stocks` | GPIO16 | 36 | spare, wire when needed |
-| `clock` | GPIO19 | 35 | spare, wire when needed |
+| `stocks` | GPIO23 | 16 | spare, wire when needed (moved off GPIO16) |
+| `clock` | GPIO27 | 13 | spare, wire when needed (moved off GPIO19) |
 | `reserved_4` | GPIO26 | 37 | spare |
 
 **Before wiring:** double-check none of these BCM pins are already claimed
 by another HAT or peripheral on your Pi. If one conflicts, just pick a
 different free GPIO and update the `cs_pin` for that slot in
 `config/modules.yaml` — nothing else in the codebase hardcodes pin numbers.
+
+**Avoid GPIO16-21 for CS pins** — these are the Pi's default SPI1 header
+pins. `stocks` and `clock` originally used GPIO16/GPIO19; on one bring-up,
+both panels came up backlit but blank with no error at the SPI level after
+clock speed and power were ruled out. Suspected cause: SPI1 enabled on that
+Pi for an unrelated overlay had pinmuxed GPIO16/19 to the SPI1 ALT function
+instead of plain GPIO (the project itself only ever uses SPI0 with software
+CS), so `gpiozero`'s CS claim could succeed in software while the pin never
+actually toggled as an output — matching "writes succeed, panel just never
+latches" exactly. Moving both to GPIO23/GPIO27 avoids the whole question;
+confirm with `raspi-gpio get 16,19` if you want to verify the theory before
+rewiring.
 
 ## Power
 
